@@ -1,10 +1,16 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
 import App from './App'
-import './index.css'
+import './styles.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
+// Hide broken images so the placeholder colour shows instead of a broken-image icon.
+document.addEventListener('error', (e) => {
+  const t = e.target as HTMLElement
+  if (t?.tagName === 'IMG') t.classList.add('broken')
+}, true)
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
     <App />
-  </React.StrictMode>,
+  </StrictMode>,
 )

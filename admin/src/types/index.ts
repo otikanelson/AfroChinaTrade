@@ -75,6 +75,18 @@ export interface Message {
   createdAt: string
 }
 
+export interface MessageThread {
+  threadId: string
+  customerId: string
+  customerName: string
+  productName?: string
+  threadType: string
+  status: string
+  lastMessage?: string
+  lastMessageAt: Date
+  unreadCount?: number
+}
+
 export interface Analytics {
   totalOrders: number
   totalRevenue: number

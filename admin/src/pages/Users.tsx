@@ -13,7 +13,11 @@ export default function Users() {
     const fetchUsers = async () => {
       try {
         const response = await apiClient.get('/users')
-        setUsers(response.data)
+        console.log('Users response:', response)
+        // Response structure: { status: 'success', data: { users: [], pagination: {} } }
+        if (response.status === 'success' && response.data) {
+          setUsers(response.data.users || [])
+        }
       } catch (error) {
         console.error('Failed to fetch users:', error)
       } finally {

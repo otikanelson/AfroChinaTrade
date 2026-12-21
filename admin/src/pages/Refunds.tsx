@@ -13,7 +13,11 @@ export default function Refunds() {
     const fetchRefunds = async () => {
       try {
         const response = await apiClient.get('/refunds')
-        setRefunds(response.data)
+        console.log('Refunds response:', response)
+        // Response structure: { success: true, data: [], pagination: {} }
+        if (response.success && response.data) {
+          setRefunds(response.data || [])
+        }
       } catch (error) {
         console.error('Failed to fetch refunds:', error)
       } finally {
@@ -24,9 +28,12 @@ export default function Refunds() {
     fetchRefunds()
   }, [])
 
-  const filteredRefunds = refunds.filter((r) =>
-    r.orderId.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredRefunds = refunds.filter((r) => {
+    const orderId = typeof r.orderId === 'object' && r.orderId !== null 
+      ? (r.orderId as any).orderId || (r.orderId as any)._id
+      : r.orderId
+    return orderId.toLowerCase().includes(search.toLowerCase())
+  })
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -89,33 +96,38 @@ export default function Refunds() {
                   </td>
                 </tr>
               ) : (
-                filteredRefunds.map((refund) => (
-                  <tr key={refund.id} className="border-b border-neutral-100 hover:bg-neutral-50">
-                    <td className="px-6 py-4 font-medium text-neutral-900">{refund.orderId}</td>
-                    <td className="px-6 py-4 font-medium text-neutral-900">₦{refund.amount.toLocaleString()}</td>
-                    <td className="px-6 py-4 text-neutral-600">{refund.reason}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(refund.status)}`}>
-                        {refund.status}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-neutral-600">
-                      {new Date(refund.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4">
-                      {refund.status === 'pending' && (
-                        <div className="flex items-center gap-2">
-                          <button className="p-2 hover:bg-green-100 rounded transition-colors">
-                            <Check size={18} className="text-green-600" />
-                          </button>
-                          <button className="p-2 hover:bg-error/10 rounded transition-colors">
-                            <X size={18} className="text-error" />
-                          </button>
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))
+                filteredRefunds.map((refund) => {
+                  const orderId = typeof refund.orderId === 'object' && refund.orderId !== null
+                    ? (refund.orderId as any).orderId || (refund.orderId as any)._id || 'N/A'
+                    : refund.orderId
+                  return (
+                    <tr key={refund.id} className="border-b border-neutral-100 hover:bg-neutral-50">
+                      <td className="px-6 py-4 font-medium text-neutral-900">{orderId}</td>
+                      <td className="px-6 py-4 font-medium text-neutral-900">₦{refund.amount.toLocaleString()}</td>
+                      <td className="px-6 py-4 text-neutral-600">{refund.reason}</td>
+                      <td className="px-6 py-4">
+                        <span className={`px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(refund.status)}`}>
+                          {refund.status}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-neutral-600">
+                        {new Date(refund.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4">
+                        {refund.status === 'pending' && (
+                          <div className="flex items-center gap-2">
+                            <button className="p-2 hover:bg-green-100 rounded transition-colors">
+                              <Check size={18} className="text-green-600" />
+                            </button>
+                            <button className="p-2 hover:bg-error/10 rounded transition-colors">
+                              <X size={18} className="text-error" />
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })
               )}
             </tbody>
           </table>

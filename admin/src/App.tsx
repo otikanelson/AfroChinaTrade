@@ -1,134 +1,78 @@
 import { useEffect } from 'react'
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'react-hot-toast'
-import { useAuthStore } from '@/store/authStore'
-
-// Pages
+import { useAuth } from '@/lib/auth'
+import Shell from '@/ui/Shell'
+import { ConfirmHost, Empty } from '@/ui/kit'
 import Login from '@/pages/Login'
-import Dashboard from '@/pages/Dashboard'
-import Products from '@/pages/Products'
+import Floor from '@/pages/Floor'
 import Orders from '@/pages/Orders'
-import Users from '@/pages/Users'
-import Categories from '@/pages/Categories'
-import Refunds from '@/pages/Refunds'
-import Reviews from '@/pages/Reviews'
+import Products from '@/pages/Products'
+import Catalogue from '@/pages/Catalogue'
+import Customers from '@/pages/Customers'
 import Messages from '@/pages/Messages'
-import Analytics from '@/pages/Analytics'
+import Care from '@/pages/Care'
+import Money from '@/pages/Money'
+import Promotions from '@/pages/Promotions'
 import Settings from '@/pages/Settings'
-import NotFound from '@/pages/NotFound'
-
-// Protected Route Component
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { token, user } = useAuthStore()
-
-  if (!token || !user) {
-    return <Navigate to="/login" replace />
-  }
-
-  return <>{children}</>
-}
 
 export default function App() {
-  const { checkAuth } = useAuthStore()
-
+  const { user, ready, restore } = useAuth()
   useEffect(() => {
-    checkAuth()
-  }, [checkAuth])
+    restore()
+  }, [restore])
+
+  if (!ready) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
+        <img src="/mark.svg" width={44} height={44} alt="Loading" />
+      </div>
+    )
+  }
 
   return (
-    <Router>
+    <BrowserRouter>
+      <Toaster position="bottom-center" toastOptions={{ style: { font: '500 14px var(--ui)', borderRadius: 10, background: '#0F1535', color: '#fff' } }} />
+      <ConfirmHost />
       <Routes>
-        {/* Public Routes */}
-        <Route path="/login" element={<Login />} />
-
-        {/* Protected Routes */}
-        <Route
-          path="/"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/products"
-          element={
-            <ProtectedRoute>
-              <Products />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <ProtectedRoute>
-              <Orders />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/users"
-          element={
-            <ProtectedRoute>
-              <Users />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/categories"
-          element={
-            <ProtectedRoute>
-              <Categories />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/refunds"
-          element={
-            <ProtectedRoute>
-              <Refunds />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/reviews"
-          element={
-            <ProtectedRoute>
-              <Reviews />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/messages"
-          element={
-            <ProtectedRoute>
-              <Messages />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/analytics"
-          element={
-            <ProtectedRoute>
-              <Analytics />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/settings"
-          element={
-            <ProtectedRoute>
-              <Settings />
-            </ProtectedRoute>
-          }
-        />
-
-        {/* 404 */}
-        <Route path="*" element={<NotFound />} />
+        {!user ? (
+          <>
+            <Route path="/login" element={<Login />} />
+            <Route path="*" element={<Navigate to="/login" replace />} />
+          </>
+        ) : (
+          <>
+            <Route path="/login" element={<Navigate to="/" replace />} />
+            <Route element={<Shell />}>
+              <Route index element={<Floor />} />
+              <Route path="orders" element={<Orders />} />
+              <Route path="orders/:id" element={<Orders />} />
+              <Route path="products" element={<Products />} />
+              <Route path="products/new" element={<Products />} />
+              <Route path="products/:id/edit" element={<Products />} />
+              <Route path="catalogue" element={<Navigate to="/catalogue/categories" replace />} />
+              <Route path="catalogue/:tab" element={<Catalogue />} />
+              <Route path="customers" element={<Customers />} />
+              <Route path="customers/:id" element={<Customers />} />
+              <Route path="messages" element={<Messages />} />
+              <Route path="messages/:threadId" element={<Messages />} />
+              <Route path="care" element={<Navigate to="/care/refunds" replace />} />
+              <Route path="care/:tab" element={<Care />} />
+              <Route path="money" element={<Money />} />
+              <Route path="promotions" element={<Promotions />} />
+              <Route path="settings" element={<Settings />} />
+              <Route
+                path="*"
+                element={
+                  <Empty title="This page doesn’t exist">
+                    <Link to="/">Go to the floor</Link>
+                  </Empty>
+                }
+              />
+            </Route>
+          </>
+        )}
       </Routes>
-
-      {/* Toast Notifications */}
-      <Toaster position="top-right" />
-    </Router>
+    </BrowserRouter>
   )
 }

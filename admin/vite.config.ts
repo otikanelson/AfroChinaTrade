@@ -4,13 +4,6 @@ import path from 'path'
 
 export default defineConfig({
   plugins: [react()],
-  resolve: {
-    alias: {
-      '@': path.resolve(__dirname, './src'),
-    },
-  },
-  server: {
-    port: 5173,
-    // No proxy needed - admin uses production API directly
-  },
+  resolve: { alias: { '@': path.resolve(__dirname, './src') } },
+  server: { port: 5173 },
 })

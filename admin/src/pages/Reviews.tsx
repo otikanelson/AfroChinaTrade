@@ -12,8 +12,12 @@ export default function Reviews() {
   useEffect(() => {
     const fetchReviews = async () => {
       try {
-        const response = await apiClient.get('/reviews')
-        setReviews(response.data)
+        const response = await apiClient.get('/reviews/admin/all')
+        console.log('Reviews response:', response)
+        // Response structure: { status: 'success', data: [], pagination: {} }
+        if (response.status === 'success' && response.data) {
+          setReviews(response.data || [])
+        }
       } catch (error) {
         console.error('Failed to fetch reviews:', error)
       } finally {
@@ -24,9 +28,10 @@ export default function Reviews() {
     fetchReviews()
   }, [])
 
-  const filteredReviews = reviews.filter((r) =>
-    r.comment.toLowerCase().includes(search.toLowerCase())
-  )
+  const filteredReviews = reviews.filter((r) => {
+    const comment = r.comment || ''
+    return comment.toLowerCase().includes(search.toLowerCase())
+  })
 
   const getStatusColor = (status: string) => {
     switch (status) {

@@ -1,107 +1,95 @@
 import { useState } from 'react'
-import { Save } from 'lucide-react'
-import Layout from '@/components/Layout'
-import toast from 'react-hot-toast'
+import { api, session } from '@/lib/api'
+import { useAuth } from '@/lib/auth'
+import { API_BASE_URL } from '@/lib/config'
+import { label } from '@/lib/format'
+import { useAction } from '@/lib/hooks'
+import { Field, Head } from '@/ui/kit'
 
 export default function Settings() {
-  const [settings, setSettings] = useState({
-    siteName: 'AfroChinaTrade',
-    siteEmail: 'admin@afrochinatrade.com',
-    maintenanceMode: false,
-    enableNotifications: true,
-    enableAnalytics: true,
-  })
-
-  const handleChange = (key: string, value: string | boolean) => {
-    setSettings((prev) => ({ ...prev, [key]: value }))
-  }
-
-  const handleSave = () => {
-    toast.success('Settings saved successfully!')
-  }
-
-  const Toggle = ({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) => (
-    <label className="relative inline-flex items-center cursor-pointer">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="sr-only peer" />
-      <div
-        className="w-11 h-6 rounded-full peer peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-red-700/20 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white"
-        style={{ backgroundColor: checked ? '#C41E3A' : '#E5E7EB' }}
-      />
-    </label>
-  )
+  const { user, signOut } = useAuth()
+  const { busy, run } = useAction()
+  const [name, setName] = useState(user?.name || '')
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' })
+  const demo = session.isDemo()
 
   return (
-    <Layout>
-      <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-neutral-900">Settings</h1>
-          <p className="text-neutral-600 mt-1">Manage platform settings</p>
+    <>
+      <Head title="Settings" note="Your admin account and how this site connects to the store." />
+      <div className="floor-grid" style={{ marginTop: 0 }}>
+        <div className="stack" style={{ gap: 22 }}>
+          <form
+            className="panel stack"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const res = await run(() => api.put('/auth/me', { name: name.trim() }), 'Name updated')
+              if (res.ok) useAuth.setState({ user: { ...user!, name: name.trim() } })
+            }}
+          >
+            <h2>Your account</h2>
+            <Field label="Name">
+              <input className="input" required value={name} onChange={(e) => setName(e.target.value)} />
+            </Field>
+            <dl className="facts">
+              <dt>Email</dt>
+              <dd>{user?.email}</dd>
+              <dt>Role</dt>
+              <dd>{label(user?.role)}</dd>
+            </dl>
+            <div>
+              <button className="btn primary" disabled={busy || !name.trim() || name.trim() === user?.name}>
+                Save name
+              </button>
+            </div>
+          </form>
+
+          <form
+            className="panel stack"
+            onSubmit={async (e) => {
+              e.preventDefault()
+              if (pw.newPassword !== pw.confirm) return (await import('react-hot-toast')).default.error('The new passwords don’t match.')
+              const res = await run(() => api.put('/users/profile/password', { currentPassword: pw.currentPassword, newPassword: pw.newPassword }), 'Password changed')
+              if (res.ok) setPw({ currentPassword: '', newPassword: '', confirm: '' })
+            }}
+          >
+            <h2>Change password</h2>
+            <Field label="Current password">
+              <input className="input" type="password" autoComplete="current-password" required value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />
+            </Field>
+            <div className="grid2">
+              <Field label="New password" hint="At least 8 characters">
+                <input className="input" type="password" autoComplete="new-password" minLength={8} required value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />
+              </Field>
+              <Field label="New password again">
+                <input className="input" type="password" autoComplete="new-password" required value={pw.confirm} onChange={(e) => setPw({ ...pw, confirm: e.target.value })} />
+              </Field>
+            </div>
+            <div>
+              <button className="btn primary" disabled={busy || demo}>Change password</button>
+            </div>
+          </form>
         </div>
 
-        <div className="max-w-2xl space-y-6">
-          {/* General */}
-          <div className="bg-white rounded-lg border border-neutral-200 p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">General Settings</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-neutral-900 mb-2">Site Name</label>
-                <input
-                  type="text"
-                  value={settings.siteName}
-                  onChange={(e) => handleChange('siteName', e.target.value)}
-                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700/30 focus:border-red-700"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-neutral-900 mb-2">Site Email</label>
-                <input
-                  type="email"
-                  value={settings.siteEmail}
-                  onChange={(e) => handleChange('siteEmail', e.target.value)}
-                  className="w-full px-4 py-2 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-700/30 focus:border-red-700"
-                />
-              </div>
+        <div className="stack" style={{ gap: 22 }}>
+          <section className="panel stack">
+            <h2>Connection</h2>
+            <dl className="facts">
+              <dt>Store server</dt>
+              <dd>{demo ? 'Sample data (not connected)' : API_BASE_URL}</dd>
+              <dt>Site version</dt>
+              <dd>2.0.0</dd>
+            </dl>
+            <p className="small muted">To point this site at another server, set VITE_API_URL when you build it. See the README.</p>
+          </section>
+          <section className="panel stack">
+            <h2>Sign out</h2>
+            <p className="small muted">Signs you out on this browser only.</p>
+            <div>
+              <button className="btn danger" onClick={() => signOut()}>Sign out</button>
             </div>
-          </div>
-
-          {/* Features */}
-          <div className="bg-white rounded-lg border border-neutral-200 p-6">
-            <h2 className="text-lg font-semibold text-neutral-900 mb-4">Features</h2>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-neutral-900">Maintenance Mode</p>
-                  <p className="text-sm text-neutral-600">Disable access for all users</p>
-                </div>
-                <Toggle checked={settings.maintenanceMode} onChange={(v) => handleChange('maintenanceMode', v)} />
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-neutral-900">Enable Notifications</p>
-                  <p className="text-sm text-neutral-600">Send notifications to users</p>
-                </div>
-                <Toggle checked={settings.enableNotifications} onChange={(v) => handleChange('enableNotifications', v)} />
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium text-neutral-900">Enable Analytics</p>
-                  <p className="text-sm text-neutral-600">Track user behavior and metrics</p>
-                </div>
-                <Toggle checked={settings.enableAnalytics} onChange={(v) => handleChange('enableAnalytics', v)} />
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={handleSave}
-            className="flex items-center gap-2 text-white px-6 py-3 rounded-lg hover:opacity-90 transition-opacity font-medium"
-            style={{ backgroundColor: '#C41E3A' }}
-          >
-            <Save size={20} />
-            Save Settings
-          </button>
+          </section>
         </div>
       </div>
-    </Layout>
+    </>
   )
 }

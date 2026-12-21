@@ -1,163 +1,72 @@
-# AfroChinaTrade Admin Dashboard
+# AfroChinaTrade admin
 
-A modern web-based admin dashboard for managing the AfroChinaTrade platform.
+The web admin for the AfroChinaTrade store. Store owners use it to run everything the admin screens in the mobile app do: orders, products, catalogue, customers, messages, refunds and support, money, and promotions.
 
-## Features
+It replaces the old `admin/` folder in the monorepo. It uses the same backend and the same API, so the backend needs no changes.
 
-- 📊 Dashboard with analytics overview
-- 📦 Product management
-- 🛒 Order management
-- 👥 User management
-- 💬 Message management
-- 📝 Review moderation
-- 💰 Refund management
-- 📂 Category management
-- 🔐 Authentication & Authorization
-- 📱 Responsive design
+## What's in it
 
-## Tech Stack
+| Section | What you can do |
+|---|---|
+| **Floor** (home) | See where every order is (Placed, Processing, Shipped, Delivered), which orders are stuck, what needs a decision, and money for the last 7 days |
+| **Orders** | Filter by stage, search by order number or customer, move an order to the next stage, add tracking numbers, cancel |
+| **Products** | Add, edit and delete products with photo upload, discounts with end dates, tags and specifications. Hide or show products, see what's low on stock |
+| **Catalogue** | Categories and subcategories, rule-based collections, tags, suppliers (with verification) |
+| **Customers** | Look someone up, see their orders and spend, suspend until a date, block, restore access, see account history |
+| **Messages** | Two-pane inbox with unread and quote-request filters. Replies reach the customer's app. Checks for new messages every 20 s |
+| **Care** | Refunds (approve, reject, mark as paid back), support tickets (reply, set status, lift suspension on appeals), reports, reviews (reply, flag, delete) |
+| **Money** | Revenue against refunds over 7 days, 30 days, 90 days or 12 months, best sellers, order value by stage, refund totals, low stock |
+| **Promotions** | Banner ads with placement (home, buy now, product pages, app-open splash), and announcements pushed to every customer |
+| **Settings** | Your name and password, which server the site is connected to, sign out |
 
-- **Frontend**: React 19 + TypeScript
-- **Styling**: Tailwind CSS
-- **Routing**: React Router v6
-- **State Management**: Zustand
-- **HTTP Client**: Axios
-- **Build Tool**: Vite
-- **Icons**: Lucide React
-- **Notifications**: React Hot Toast
+Press **Ctrl K** (Cmd K on Mac) anywhere to jump to a section, an order number, a product or a customer.
 
-## Getting Started
+## Run it
 
-### Prerequisites
-
-- Node.js 18+
-- npm or yarn
-
-### Installation
+Needs Node 18 or newer.
 
 ```bash
-# Install dependencies
 npm install
-
-# Create .env file
-cp .env.example .env
-
-# Update .env with your API URL
-# VITE_API_URL=http://localhost:3000/api
+npm run dev        # http://localhost:5173
 ```
 
-### Development
+By default it talks to:
 
-```bash
-# Start development server
-npm run dev
+- `http://localhost:3001/api` in development (the backend running locally)
+- `https://afro-china-trade.vercel.app/api` in a production build
 
-# The app will be available at http://localhost:5173
+To use another server, copy `.env.example` to `.env` and set `VITE_API_URL`.
+
+### Sample data
+
+The sign-in screen has **Explore with sample data**. It runs the whole site on realistic made-up data with no backend at all, which is useful for demos or for showing the client. A banner makes it clear the data isn't real, and changes reset when you reload.
+
+## Deploy
+
+It's a static site. `npm run build` puts it in `dist/`.
+
+- **Vercel:** import the folder. `vercel.json` already sends every route to `index.html`.
+- **Netlify or anything else:** serve `dist/` with all paths falling back to `index.html`.
+
+To put it back into the monorepo, replace the contents of `admin/` with this folder.
+
+## Backend notes
+
+These things live in the backend, not here. Each is a small change if you ever want it.
+
+1. **CORS.** The backend only accepts browsers from the origins in its `ALLOWED_ORIGINS` env var, and the default list doesn't include `http://localhost:5173`. Add the admin's address (local and deployed) to `ALLOWED_ORIGINS` on the server, or sign-in will fail with a network error.
+2. **Paused ads disappear.** `GET /api/ads` only returns live ads, so once you pause an ad it drops out of this list. This site already asks for `?includeInactive=true`. To make paused ads stay visible, in `backend/src/controllers/adController.ts` (`getAds`), change
+   `const filter: any = { isActive: true };` to
+   `const filter: any = req.query.includeInactive === 'true' ? {} : { isActive: true };`
+3. **Search.** The backend has no search on the admin product and customer lists, so this site loads up to 100 rows and filters them in the browser. Fine for the current store size. Order search uses the backend's `/search/orders`.
+4. **Payments.** Orders are never marked paid automatically, because there's no payment gateway yet. The Money page says this, so totals aren't mistaken for money received.
+
+## Structure
+
 ```
-
-### Build
-
-```bash
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+src/
+  lib/       api client (token refresh, response shapes), auth, formatting, sample data
+  ui/        shell and navigation, Jump to, drawer, dialogs, stamps, charts
+  pages/     one file per section
+  styles.css the whole visual system (indigo and porcelain, adire band)
 ```
-
-### Linting
-
-```bash
-# Run ESLint
-npm run lint
-
-# Type checking
-npm run type-check
-```
-
-## Project Structure
-
-```
-admin/
-├── src/
-│   ├── components/        # Reusable components
-│   │   ├── Header.tsx
-│   │   ├── Layout.tsx
-│   │   └── Sidebar.tsx
-│   ├── pages/            # Page components
-│   │   ├── Dashboard.tsx
-│   │   ├── Products.tsx
-│   │   ├── Orders.tsx
-│   │   ├── Users.tsx
-│   │   ├── Categories.tsx
-│   │   ├── Refunds.tsx
-│   │   ├── Reviews.tsx
-│   │   ├── Messages.tsx
-│   │   ├── Login.tsx
-│   │   └── NotFound.tsx
-│   ├── services/         # API services
-│   │   └── api.ts
-│   ├── store/           # Zustand stores
-│   │   └── authStore.ts
-│   ├── types/           # TypeScript types
-│   │   └── index.ts
-│   ├── App.tsx          # Main app component
-│   ├── main.tsx         # Entry point
-│   └── index.css        # Global styles
-├── index.html
-├── vite.config.ts
-├── tailwind.config.js
-├── tsconfig.json
-└── package.json
-```
-
-## API Integration
-
-The dashboard connects to the backend API at `http://localhost:3000/api`. Make sure the backend is running before starting the admin dashboard.
-
-### Available Endpoints
-
-- `GET /api/admin/analytics` - Get analytics data
-- `GET /api/products` - Get all products
-- `GET /api/orders` - Get all orders
-- `GET /api/users` - Get all users
-- `GET /api/categories` - Get all categories
-- `GET /api/refunds` - Get all refunds
-- `GET /api/reviews` - Get all reviews
-- `GET /api/messages` - Get all messages
-- `POST /api/auth/login` - Login
-- `GET /api/auth/me` - Get current user
-
-## Authentication
-
-The dashboard uses JWT token-based authentication. Tokens are stored in localStorage and automatically included in API requests.
-
-### Login Flow
-
-1. User enters credentials on login page
-2. Backend validates and returns JWT token
-3. Token is stored in localStorage
-4. Token is included in all subsequent API requests
-5. If token expires (401), user is redirected to login
-
-## Styling
-
-The dashboard uses Tailwind CSS with a custom color scheme:
-
-- **Primary**: `#FF6B35` (Orange)
-- **Secondary**: `#004E89` (Blue)
-- **Accent**: `#F7931E` (Gold)
-- **Success**: `#10B981` (Green)
-- **Warning**: `#F59E0B` (Amber)
-- **Error**: `#EF4444` (Red)
-
-## Contributing
-
-1. Create a feature branch
-2. Make your changes
-3. Run linting and type checking
-4. Submit a pull request
-
-## License
-
-MIT
