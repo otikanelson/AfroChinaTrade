@@ -1,38 +1,54 @@
-import { useEffect } from 'react'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
-import { Toaster } from 'react-hot-toast'
-import { useAuth } from '@/lib/auth'
-import Shell from '@/ui/Shell'
-import { ConfirmHost, Empty } from '@/ui/kit'
-import Login from '@/pages/Login'
-import Floor from '@/pages/Floor'
-import Orders from '@/pages/Orders'
-import Products from '@/pages/Products'
-import Catalogue from '@/pages/Catalogue'
-import Customers from '@/pages/Customers'
-import Messages from '@/pages/Messages'
-import Care from '@/pages/Care'
-import Money from '@/pages/Money'
-import Promotions from '@/pages/Promotions'
-import Settings from '@/pages/Settings'
+import { useEffect } from 'react';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
+import { Toaster } from 'react-hot-toast';
+import { useAuth } from '@/lib/auth';
+import Shell from '@/ui/Shell';
+import { ConfirmHost, Empty } from '@/ui/kit';
+import Login from '@/pages/Login';
+import Floor from '@/pages/Floor';
+import Orders from '@/pages/Orders';
+import Products from '@/pages/Products';
+import Catalogue from '@/pages/Catalogue';
+import Customers from '@/pages/Customers';
+import Messages from '@/pages/Messages';
+import Care from '@/pages/Care';
+import Money from '@/pages/Money';
+import Promotions from '@/pages/Promotions';
+import Settings from '@/pages/Settings';
 
 export default function App() {
-  const { user, ready, restore } = useAuth()
+  const { user, ready, restore } = useAuth();
   useEffect(() => {
-    restore()
-  }, [restore])
+    restore();
+  }, [restore]);
 
   if (!ready) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center' }}>
-        <img src="/mark.svg" width={44} height={44} alt="Loading" />
+        <img
+          src="/logo.png"
+          width={64}
+          height={64}
+          alt="Loading"
+          style={{ objectFit: 'cover' }}
+        />{' '}
       </div>
-    )
+    );
   }
 
   return (
     <BrowserRouter>
-      <Toaster position="bottom-center" toastOptions={{ style: { font: '500 14px var(--ui)', borderRadius: 10, background: 'var(--ink)', color: 'var(--card)' } }} />
+      <Toaster
+        position="bottom-center"
+        toastOptions={{
+          style: {
+            font: '500 14px var(--ui)',
+            borderRadius: 10,
+            background: 'var(--ink)',
+            color: 'var(--card)',
+          },
+        }}
+      />
       <ConfirmHost />
       <Routes>
         {!user ? (
@@ -74,5 +90,5 @@ export default function App() {
         )}
       </Routes>
     </BrowserRouter>
-  )
+  );
 }
