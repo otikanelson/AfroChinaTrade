@@ -32,7 +32,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
-      <Toaster position="bottom-center" toastOptions={{ style: { font: '500 14px var(--ui)', borderRadius: 10, background: '#0F1535', color: '#fff' } }} />
+      <Toaster position="bottom-center" toastOptions={{ style: { font: '500 14px var(--ui)', borderRadius: 10, background: 'var(--ink)', color: 'var(--card)' } }} />
       <ConfirmHost />
       <Routes>
         {!user ? (

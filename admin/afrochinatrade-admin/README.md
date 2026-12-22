@@ -50,6 +50,10 @@ It's a static site. `npm run build` puts it in `dist/`.
 
 To put it back into the monorepo, replace the contents of `admin/` with this folder.
 
+## Colours
+
+Every colour is in `src/theme.css`, set to match the mobile app (`mobile/theme/colors.ts`): deep red `#C41E3A`, deep green `#2D5F3F` and gold `#D4AF37`. To change the look, edit that one file. The comments say what each colour is used for. The only other place a colour appears is the logo, `public/mark.svg`.
+
 ## Backend notes
 
 These things live in the backend, not here. Each is a small change if you ever want it.
@@ -68,5 +72,6 @@ src/
   lib/       api client (token refresh, response shapes), auth, formatting, sample data
   ui/        shell and navigation, Jump to, drawer, dialogs, stamps, charts
   pages/     one file per section
-  styles.css the whole visual system (indigo and porcelain, adire band)
+  theme.css  every colour (matches the app)
+  styles.css layout, type and components
 ```

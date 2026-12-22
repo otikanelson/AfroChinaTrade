@@ -228,7 +228,7 @@ export default function Floor() {
             </div>
             <div>
               <dt>Against the week before</dt>
-              <dd style={{ color: change == null ? undefined : change >= 0 ? 'var(--leaf)' : 'var(--signal)' }}>{change == null ? '—' : `${change > 0 ? '+' : ''}${change}%`}</dd>
+              <dd style={{ color: change == null ? undefined : change >= 0 ? 'var(--good)' : 'var(--alert)' }}>{change == null ? '—' : `${change > 0 ? '+' : ''}${change}%`}</dd>
             </div>
           </dl>
           {revenue ? <RevenueColumns points={revenue.slice(-7)} height={170} labelEvery={1} /> : <div className="skeleton" style={{ height: 170 }} />}

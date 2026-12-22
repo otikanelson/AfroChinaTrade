@@ -256,8 +256,8 @@ function Broadcast({ open, onClose }: { open: boolean; onClose: () => void }) {
       </form>
       <div>
         <p className="small faint" style={{ marginBottom: 8 }}>On a customer’s lock screen</p>
-        <div style={{ background: '#0F1535', borderRadius: 22, padding: 18 }}>
-          <div style={{ background: 'rgba(255,255,255,.92)', borderRadius: 14, padding: '10px 12px', display: 'grid', gridTemplateColumns: '28px 1fr', gap: 10 }}>
+        <div style={{ background: 'var(--ink)', borderRadius: 22, padding: 18 }}>
+          <div style={{ background: 'var(--card)', borderRadius: 14, padding: '10px 12px', display: 'grid', gridTemplateColumns: '28px 1fr', gap: 10 }}>
             <img src="/mark.svg" width={28} height={28} alt="" />
             <div style={{ minWidth: 0 }}>
               <div className="spread small">

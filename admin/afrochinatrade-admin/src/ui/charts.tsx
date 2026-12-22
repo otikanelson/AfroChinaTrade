@@ -48,8 +48,8 @@ export function RevenueColumns({ points, height = 220, labelEvery }: { points: P
           return (
             <g key={p.date} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
               <rect x={pad.l + step * i} y={pad.t} width={step} height={H - pad.t - pad.b} fill="transparent" />
-              <rect x={x} y={y(p.net)} width={bw} height={Math.max(0, y(0) - y(p.net))} rx={2} fill={hover === i ? '#2E3F94' : '#5566B8'} />
-              {p.refunded > 0 && <rect x={x} y={y(p.gross)} width={bw} height={Math.max(0, y(p.net) - y(p.gross))} rx={2} fill="#E9937F" />}
+              <rect x={x} y={y(p.net)} width={bw} height={Math.max(0, y(0) - y(p.net))} rx={2} style={{ fill: hover === i ? 'var(--chart-kept-hover)' : 'var(--chart-kept)' }} />
+              {p.refunded > 0 && <rect x={x} y={y(p.gross)} width={bw} height={Math.max(0, y(p.net) - y(p.gross))} rx={2} style={{ fill: 'var(--chart-refund)' }} />}
               {i % every === 0 && (
                 <text x={x + bw / 2} y={H - 6} textAnchor="middle">
                   {shortLabel(p.date)}
@@ -68,8 +68,8 @@ export function RevenueColumns({ points, height = 220, labelEvery }: { points: P
         </div>
       )}
       <div className="legend">
-        <span><i style={{ background: '#5566B8' }} />Kept after refunds</span>
-        <span><i style={{ background: '#E9937F' }} />Refunded</span>
+        <span><i style={{ background: 'var(--chart-kept)' }} />Kept after refunds</span>
+        <span><i style={{ background: 'var(--chart-refund)' }} />Refunded</span>
       </div>
     </div>
   )
@@ -89,7 +89,7 @@ export function Spark({ values, width = 120, height = 32 }: { values: number[]; 
   const pts = values.map((v, i) => `${(i / (values.length - 1)) * width},${height - 3 - (v / max) * (height - 6)}`).join(' ')
   return (
     <svg width={width} height={height} aria-hidden style={{ display: 'block' }}>
-      <polyline points={pts} fill="none" stroke="#B8862B" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={pts} fill="none" style={{ stroke: 'var(--chart-line)' }} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
     </svg>
   )
 }

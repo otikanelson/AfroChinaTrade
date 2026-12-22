@@ -61,7 +61,7 @@ export default function Money() {
           </div>
           <div>
             <dt>Refunded</dt>
-            <dd style={{ color: refunded ? 'var(--signal)' : undefined }}>{money(refunded)}</dd>
+            <dd style={{ color: refunded ? 'var(--alert)' : undefined }}>{money(refunded)}</dd>
           </div>
           <div>
             <dt>Orders (not cancelled)</dt>
@@ -124,7 +124,7 @@ export default function Money() {
                       </Link>{' '}
                       <span className="faint small">{b.count} orders</span>
                       <div className="bar-track">
-                        <div className="bar-fill" style={{ width: `${(b.totalAmount / maxStatus) * 100}%`, background: s === 'cancelled' ? '#E9937F' : undefined }} />
+                        <div className="bar-fill" style={{ width: `${(b.totalAmount / maxStatus) * 100}%`, background: s === 'cancelled' ? 'var(--chart-refund)' : 'var(--chart-kept)' }} />
                       </div>
                     </div>
                     <div className="right small money">{money(b.totalAmount)}</div>

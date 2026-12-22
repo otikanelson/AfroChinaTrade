@@ -1,0 +1,74 @@
+/*
+  AfroChinaTrade admin — colours.
+  Matches the mobile app's theme (mobile/theme/colors.ts):
+  primary #C41E3A (deep red), secondary #2D5F3F (deep green), accent #D4AF37 (gold).
+  Change a value here and the whole site follows. Nothing else in the code sets a colour.
+*/
+
+:root {
+  /* Brand: the app's deep red */
+  --brand: #C41E3A;          /* primary buttons, active tabs, current stage, chat bubbles */
+  --brand-hover: #A3182F;    /* hover on brand buttons, links */
+  --brand-soft: #D9475E;     /* route line, focus ring, light accents */
+  --on-brand: #FFFFFF;       /* text on brand, green and alert fills */
+
+  /* Top bar */
+  --top-bg: #9E1830;         /* between the app's primary and primaryDark */
+  --top-text: #FFFFFF;
+  --top-text-dim: #F3CDD3;
+  --top-hover: rgba(255, 255, 255, 0.08);
+  --top-active: rgba(255, 255, 255, 0.16);
+  --top-border: rgba(255, 255, 255, 0.24);
+
+  /* Gold: the app's accent */
+  --gold: #D4AF37;           /* badges, your avatar, logo */
+  --on-gold: #1A1A1A;        /* text on gold (white on gold is too faint to read) */
+  --money: #8A6A10;          /* money amounts as text: gold darkened so it's readable on white */
+  --money-wash: #FBF3D6;
+
+  /* Green: the app's secondary */
+  --good: #2D5F3F;           /* delivered, paid, active, switches on, approve */
+  --good-wash: #E2EFE6;
+
+  /* In-progress statuses (processing, shipped, approved). Not red, so they don't read as errors. */
+  --move: #1F6F8B;
+  --move-wash: #E2F1F6;
+
+  /* Problems and destructive actions: the app's error red */
+  --alert: #DC3545;
+  --alert-wash: #FCE8EA;
+  --alert-border: #F3C0C5;
+  --alert-text: #8E1B26;
+
+  /* Orders stuck at a stage */
+  --stale-border: #EBCB8B;
+  --stale-bg: #FDF7E7;
+  --stale-text: #8A5A00;
+
+  /* "Sample data" banner */
+  --sample-bg: #FBF3D6;
+  --sample-border: #EADBA5;
+  --sample-text: #6B5210;
+
+  /* Surfaces and text: the app's neutrals */
+  --page-bg: #F4F5F7;
+  --card: #FFFFFF;
+  --tint: #FBE8EB;           /* selected rows, avatars, image placeholders */
+  --tint-2: #F0F1F4;         /* tab bars, table headers, order chips */
+  --row-hover: #FAFAFB;
+  --rule: #DEE2E6;           /* borders and dividers */
+  --ink: #1A1A1A;
+  --ink-2: #4F565D;
+  --ink-3: #6C757D;
+  --shadow: 26 26 26;        /* shadow and overlay colour, as R G B */
+
+  /* Charts */
+  --chart-kept: #2D5F3F;
+  --chart-kept-hover: #1B3A28;
+  --chart-refund: #F08A97;
+  --chart-line: #B8941E;
+
+  /* Pattern band under the top bar and on the sign-in screen */
+  --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' fill='%239E1830'/%3E%3Ccircle cx='7' cy='7' r='3.2' fill='none' stroke='%23D4AF37' stroke-width='1.2'/%3E%3Ccircle cx='7' cy='7' r='.9' fill='%23D4AF37'/%3E%3Cpath d='M17 21h8M21 17v8' stroke='%23F3CDD3' stroke-width='1.2' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='7' r='1' fill='%23F3CDD3'/%3E%3Ccircle cx='7' cy='21' r='1' fill='%23D4AF37'/%3E%3C/svg%3E");
+  --pattern-fade: rgba(60, 8, 18, 0.92);
+}
